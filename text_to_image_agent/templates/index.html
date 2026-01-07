@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text to Image AI Agent</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-magic"></i>
+                <h1>Text to Image AI</h1>
+            </div>
+            <p class="tagline">Transform your ideas into stunning images with AI</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Section -->
+            <section class="input-section">
+                <div class="prompt-container">
+                    <label for="prompt">Enter your prompt</label>
+                    <textarea 
+                        id="prompt" 
+                        placeholder="Describe the image you want to generate...&#10;&#10;Example: A majestic dragon flying over a medieval castle at sunset, digital art, highly detailed, 4k&#10;&#10;Tip: Be descriptive! Include style, lighting, colors, and details."
+                        rows="5"
+                    ></textarea>
+                    <div class="char-count">
+                        <span id="char-count">0</span>/1000 characters
+                    </div>
+                </div>
+
+                <!-- Advanced Options -->
+                <div class="options-toggle" onclick="toggleOptions()">
+                    <span><i class="fas fa-sliders"></i> Advanced Options</span>
+                    <i class="fas fa-chevron-down" id="options-icon"></i>
+                </div>
+                
+                <div class="advanced-options" id="advanced-options">
+                    <div class="option-group">
+                        <label for="provider">
+                            <i class="fas fa-robot"></i> AI Provider
+                        </label>
+                        <select id="provider">
+                            <option value="pollinations" selected>🆓 Pollinations AI (Free - No API Key)</option>
+                            <option value="huggingface">🤗 Hugging Face (Requires API Key)</option>
+                        </select>
+                        <small class="option-hint" id="provider-hint">
+                            Pollinations AI is free and doesn't require an API key
+                        </small>
+                    </div>
+                    
+                    <div class="option-row">
+                        <div class="option-group">
+                            <label for="width"><i class="fas fa-arrows-left-right"></i> Width</label>
+                            <select id="width">
+                                <option value="512">512px</option>
+                                <option value="768">768px</option>
+                                <option value="1024" selected>1024px</option>
+                            </select>
+                        </div>
+                        
+                        <div class="option-group">
+                            <label for="height"><i class="fas fa-arrows-up-down"></i> Height</label>
+                            <select id="height">
+                                <option value="512">512px</option>
+                                <option value="768">768px</option>
+                                <option value="1024" selected>1024px</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="option-group">
+                        <label for="preset">Quick Presets</label>
+                        <div class="preset-buttons">
+                            <button type="button" class="preset-btn" onclick="setPreset(1024, 1024)">Square (1:1)</button>
+                            <button type="button" class="preset-btn" onclick="setPreset(1024, 768)">Landscape (4:3)</button>
+                            <button type="button" class="preset-btn" onclick="setPreset(768, 1024)">Portrait (3:4)</button>
+                            <button type="button" class="preset-btn" onclick="setPreset(1024, 512)">Wide (2:1)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generate Button -->
+                <button class="generate-btn" id="generate-btn" onclick="generateImage()">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                    <span>Generate Image</span>
+                </button>
+                
+                <p class="shortcut-hint">
+                    <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to generate
+                </p>
+            </section>
+
+            <!-- Result Section -->
+            <section class="result-section" id="result-section">
+                <!-- Loading State -->
+                <div class="loading" id="loading">
+                    <div class="loading-spinner"></div>
+                    <p class="loading-text">Creating your masterpiece...</p>
+                    <p class="loading-tip">This may take 10-60 seconds depending on the provider</p>
+                    <div class="loading-progress">
+                        <div class="progress-bar"></div>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div class="error-message" id="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <h3>Oops! Something went wrong</h3>
+                    <p id="error-text"></p>
+                    <button onclick="hideError()">
+                        <i class="fas fa-redo"></i> Try Again
+                    </button>
+                </div>
+
+                <!-- Success State -->
+                <div class="image-result" id="image-result">
+                    <div class="image-container">
+                        <img id="generated-image" src="" alt="Generated Image">
+                    </div>
+                    <div class="image-info">
+                        <div class="info-row">
+                            <span class="info-label">Prompt:</span>
+                            <p class="prompt-used" id="used-prompt"></p>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Provider:</span>
+                            <span class="provider-badge" id="used-provider"></span>
+                        </div>
+                        <div class="image-actions">
+                            <button class="action-btn download-btn" onclick="downloadImage()">
+                                <i class="fas fa-download"></i>
+                                Download Image
+                            </button>
+                            <button class="action-btn copy-btn" onclick="copyImage()">
+                                <i class="fas fa-copy"></i>
+                                Copy to Clipboard
+                            </button>
+                            <button class="action-btn new-btn" onclick="generateNew()">
+                                <i class="fas fa-plus"></i>
+                                Generate New
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Example Prompts -->
+            <section class="examples-section">
+                <h3><i class="fas fa-lightbulb"></i> Try these prompts</h3>
+                <div class="examples-grid">
+                    <div class="example-card" onclick="useExample(this)">
+                        <div class="example-icon">🏔️</div>
+                        <p>A serene mountain landscape at sunrise with mist in the valley, golden hour lighting, photorealistic, 8k</p>
+                    </div>
+                    <div class="example-card" onclick="useExample(this)">
+                        <div class="example-icon">🤖</div>
+                        <p>A futuristic robot with glowing blue eyes in a neon-lit cyberpunk city at night, rain reflections, cinematic</p>
+                    </div>
+                    <div class="example-card" onclick="useExample(this)">
+                        <div class="example-icon">🎨</div>
+                        <p>Abstract fluid art with vibrant swirling colors of blue, purple and gold, metallic sheen, 4k wallpaper</p>
+                    </div>
+                    <div class="example-card" onclick="useExample(this)">
+                        <div class="example-icon">🐱</div>
+                        <p>A cute orange cat astronaut floating in space with Earth in the background, cartoon style, Pixar-like</p>
+                    </div>
+                    <div class="example-card" onclick="useExample(this)">
+                        <div class="example-icon">🏰</div>
+                        <p>A magical fantasy castle floating on clouds at sunset, ethereal lighting, Studio Ghibli style, dreamy atmosphere</p>
+                    </div>
+                    <div class="example-card" onclick="useExample(this)">
+                        <div class="example-icon">🌸</div>
+                        <p>Beautiful Japanese garden with cherry blossoms, koi pond, traditional bridge, peaceful zen atmosphere, spring</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>
+                <i class="fas fa-bolt"></i> Powered by 
+                <a href="https://pollinations.ai" target="_blank">Pollinations AI</a> & 
+                <a href="https://huggingface.co" target="_blank">Hugging Face</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
